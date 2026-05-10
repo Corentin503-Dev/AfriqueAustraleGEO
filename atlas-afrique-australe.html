@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas — Afrique australe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F2EADB;
+    --paper: #EDE3D0;
+    --ink: #1B2238;
+    --ink-soft: #3A4258;
+    --terra: #B6452A;
+    --terra-soft: #D8623F;
+    --ochre: #C9954A;
+    --sage: #6B8E5A;
+    --indigo: #2C4870;
+    --rust: #8A3B1F;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'Manrope', sans-serif;
+    font-weight: 400;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  /* Texture papier vieilli */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(201, 149, 74, 0.12), transparent),
+      radial-gradient(ellipse 60% 50% at 100% 100%, rgba(182, 69, 42, 0.08), transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent 0 2px, rgba(27, 34, 56, 0.015) 2px 4px),
+      repeating-linear-gradient(90deg, transparent 0 3px, rgba(27, 34, 56, 0.012) 3px 5px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 2;
+    padding: 48px 6vw 24px;
+    border-bottom: 1px solid rgba(27, 34, 56, 0.15);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 32px;
+  }
+
+  .header-top .dot { color: var(--terra); }
+
+  h1 {
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: clamp(48px, 8vw, 120px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--terra);
+  }
+
+  .subtitle {
+    margin-top: 16px;
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+  }
+
+  .subtitle span { display: flex; align-items: center; gap: 8px; }
+  .subtitle span::before {
+    content: "";
+    width: 6px; height: 6px;
+    background: var(--ochre);
+    border-radius: 50%;
+  }
+
+  /* Navigation onglets */
+  nav.tabs {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--cream);
+    border-bottom: 1px solid rgba(27, 34, 56, 0.15);
+    padding: 0 6vw;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+
+  nav.tabs button {
+    background: none;
+    border: none;
+    padding: 18px 24px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    cursor: pointer;
+    position: relative;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+
+  nav.tabs button:hover { color: var(--ink); }
+
+  nav.tabs button.active {
+    color: var(--terra);
+  }
+  nav.tabs button.active::after {
+    content: "";
+    position: absolute;
+    bottom: -1px; left: 24px; right: 24px;
+    height: 2px;
+    background: var(--terra);
+  }
+
+  nav.tabs button .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    margin-right: 8px;
+    opacity: 0.6;
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    padding: 48px 6vw 80px;
+    max-width: 1500px;
+    margin: 0 auto;
+  }
+
+  section.panel { display: none; }
+  section.panel.active { display: block; animation: fadeIn 0.5s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== CARTE ===== */
+  .map-layout {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  @media (max-width: 960px) {
+    .map-layout { grid-template-columns: 1fr; }
+  }
+
+  .map-container {
+    background: var(--paper);
+    border: 1px solid rgba(27, 34, 56, 0.2);
+    padding: 24px;
+    position: relative;
+    box-shadow: 12px 12px 0 -8px rgba(27, 34, 56, 0.08);
+  }
+
+  .map-corner {
+    position: absolute;
+    width: 24px; height: 24px;
+    border: 1px solid var(--ink);
+  }
+  .map-corner.tl { top: 12px; left: 12px; border-right: none; border-bottom: none; }
+  .map-corner.tr { top: 12px; right: 12px; border-left: none; border-bottom: none; }
+  .map-corner.bl { bottom: 12px; left: 12px; border-right: none; border-top: none; }
+  .map-corner.br { bottom: 12px; right: 12px; border-left: none; border-top: none; }
+
+  .map-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  svg.map {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .country {
+    fill: #E8DCC0;
+    stroke: var(--ink);
+    stroke-width: 1;
+    cursor: pointer;
+    transition: fill 0.25s ease;
+  }
+
+  .country:hover { fill: var(--ochre); }
+  .country.selected { fill: var(--terra); }
+
+  .country.rich-tier-1 { fill: #C9954A; }
+  .country.rich-tier-2 { fill: #DDB87A; }
+  .country.migrant-source { fill: #B6452A; opacity: 0.65; }
+
+  .country-label {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    fill: var(--ink);
+    pointer-events: none;
+    font-size: 14px;
+  }
+  .city-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    fill: var(--ink);
+    pointer-events: none;
+    letter-spacing: 0.05em;
+  }
+  .city-dot {
+    fill: var(--terra);
+    stroke: var(--ink);
+    stroke-width: 0.8;
+    pointer-events: none;
+  }
+  .capital-dot {
+    fill: var(--paper);
+    stroke: var(--terra);
+    stroke-width: 1.5;
+    pointer-events: none;
+  }
+  .river {
+    fill: none;
+    stroke: var(--indigo);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    pointer-events: none;
+    opacity: 0.7;
+  }
+  .river-label {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 11px;
+    fill: var(--indigo);
+    pointer-events: none;
+  }
+  .ocean-label {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 16px;
+    fill: var(--indigo);
+    pointer-events: none;
+    letter-spacing: 0.1em;
+    opacity: 0.6;
+  }
+
+  .map-legend {
+    margin-top: 16px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-swatch {
+    width: 14px; height: 14px;
+    border: 1px solid var(--ink);
+  }
+
+  /* Panneau info */
+  .info-panel {
+    padding: 8px 4px;
+    position: sticky;
+    top: 80px;
+  }
+
+  .info-empty {
+    color: var(--ink-soft);
+    font-style: italic;
+    border: 1px dashed rgba(27, 34, 56, 0.3);
+    padding: 48px 24px;
+    text-align: center;
+  }
+
+  .info-empty .arrow {
+    display: block;
+    font-family: 'Instrument Serif', serif;
+    font-size: 48px;
+    color: var(--terra);
+    margin-bottom: 12px;
+    line-height: 1;
+  }
+
+  .info-card .info-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .info-card h2 {
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: 56px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  .info-card .capital {
+    font-style: italic;
+    color: var(--terra);
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    margin-bottom: 24px;
+  }
+
+  .info-card .info-row {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 16px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(27, 34, 56, 0.15);
+    font-size: 14px;
+  }
+  .info-card .info-row:last-child { border-bottom: 1px solid rgba(27, 34, 56, 0.15); }
+  .info-card .info-row dt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    padding-top: 3px;
+  }
+  .info-card .info-row dd { color: var(--ink); }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border: 1px solid currentColor;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-right: 4px;
+    margin-bottom: 4px;
+  }
+  .tag.rich { color: var(--ochre); background: rgba(201, 149, 74, 0.1); }
+  .tag.attract { color: var(--sage); background: rgba(107, 142, 90, 0.1); }
+  .tag.source { color: var(--terra); background: rgba(182, 69, 42, 0.1); }
+  .tag.fracture { color: var(--rust); background: rgba(138, 59, 31, 0.1); }
+
+  .info-note {
+    margin-top: 20px;
+    padding: 16px;
+    background: rgba(201, 149, 74, 0.12);
+    border-left: 3px solid var(--ochre);
+    font-style: italic;
+    font-family: 'Instrument Serif', serif;
+    font-size: 18px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  /* ===== QUIZ ===== */
+  .quiz-container {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 32px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(27, 34, 56, 0.15);
+  }
+
+  .quiz-header h2 {
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: 40px;
+  }
+
+  .quiz-stats {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .quiz-stats strong { color: var(--terra); font-size: 24px; }
+
+  .quiz-card {
+    background: var(--paper);
+    border: 1px solid rgba(27, 34, 56, 0.2);
+    padding: 40px;
+    box-shadow: 8px 8px 0 -4px rgba(27, 34, 56, 0.08);
+  }
+
+  .quiz-progress {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 8px;
+  }
+  .quiz-progress-bar {
+    height: 2px;
+    background: rgba(27, 34, 56, 0.1);
+    margin-bottom: 32px;
+    position: relative;
+  }
+  .quiz-progress-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--terra);
+    transition: width 0.4s ease;
+  }
+
+  .quiz-question {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    line-height: 1.3;
+    margin-bottom: 32px;
+    color: var(--ink);
+  }
+  .quiz-question .em { font-style: italic; color: var(--terra); }
+
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+
+  .quiz-option {
+    background: var(--cream);
+    border: 1px solid rgba(27, 34, 56, 0.2);
+    padding: 16px 20px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .quiz-option:hover:not(:disabled) {
+    border-color: var(--ink);
+    background: #EBE1CB;
+  }
+
+  .quiz-option .letter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    border: 1px solid currentColor;
+    width: 24px; height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .quiz-option.correct {
+    background: rgba(107, 142, 90, 0.2);
+    border-color: var(--sage);
+    color: var(--sage);
+  }
+  .quiz-option.correct .letter { color: var(--sage); }
+
+  .quiz-option.wrong {
+    background: rgba(182, 69, 42, 0.15);
+    border-color: var(--terra);
+    color: var(--terra);
+  }
+  .quiz-option.wrong .letter { color: var(--terra); }
+
+  .quiz-option:disabled { cursor: default; }
+
+  .quiz-feedback {
+    margin-top: 24px;
+    padding: 16px;
+    background: var(--cream);
+    border-left: 3px solid var(--ochre);
+    font-style: italic;
+    font-family: 'Instrument Serif', serif;
+    font-size: 17px;
+    line-height: 1.4;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+
+  .quiz-controls {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 24px;
+  }
+
+  .btn {
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    padding: 12px 28px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: var(--terra); }
+  .btn.ghost {
+    background: none;
+    color: var(--ink-soft);
+    border: 1px solid rgba(27, 34, 56, 0.3);
+  }
+  .btn.ghost:hover { color: var(--terra); border-color: var(--terra); }
+
+  .quiz-final {
+    text-align: center;
+    padding: 24px 0;
+  }
+  .quiz-final h3 {
+    font-family: 'Instrument Serif', serif;
+    font-style: italic;
+    font-size: 56px;
+    color: var(--terra);
+  }
+  .quiz-final p {
+    font-family: 'Instrument Serif', serif;
+    font-size: 22px;
+    margin: 16px 0 24px;
+    color: var(--ink-soft);
+  }
+
+  /* ===== FLASHCARDS ===== */
+  .flashcards-container {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .fc-stack {
+    perspective: 1000px;
+    height: 380px;
+    position: relative;
+    margin-bottom: 24px;
+  }
+
+  .flashcard {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.6s;
+    cursor: pointer;
+  }
+  .flashcard.flipped { transform: rotateY(180deg); }
+
+  .fc-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    background: var(--paper);
+    border: 1px solid rgba(27, 34, 56, 0.2);
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 8px 8px 0 -4px rgba(27, 34, 56, 0.08);
+  }
+
+  .fc-back { transform: rotateY(180deg); background: var(--ink); color: var(--cream); }
+
+  .fc-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    display: flex;
+    justify-content: space-between;
+  }
+  .fc-back .fc-eyebrow { color: rgba(242, 234, 219, 0.6); }
+
+  .fc-question {
+    font-family: 'Instrument Serif', serif;
+    font-size: 36px;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .fc-question .em { font-style: italic; color: var(--terra); }
+
+  .fc-answer {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    line-height: 1.25;
+    color: var(--cream);
+  }
+  .fc-answer .em { font-style: italic; color: var(--ochre); }
+
+  .fc-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+  .fc-back .fc-hint { color: rgba(242, 234, 219, 0.5); }
+
+  .fc-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* ===== FICHE RECAP ===== */
+  .recap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+  }
+
+  .recap-section {
+    background: var(--paper);
+    border: 1px solid rgba(27, 34, 56, 0.2);
+    padding: 28px;
+  }
+
+  .recap-section h3 {
+    font-family: 'Instrument Serif', serif;
+    font-weight: 400;
+    font-size: 32px;
+    margin-bottom: 16px;
+    color: var(--ink);
+    border-bottom: 1px solid rgba(27, 34, 56, 0.2);
+    padding-bottom: 12px;
+  }
+
+  .recap-section h3 .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--terra);
+    margin-right: 12px;
+    vertical-align: middle;
+  }
+
+  .recap-section ul { list-style: none; }
+  .recap-section li {
+    padding: 10px 0;
+    font-size: 14px;
+    line-height: 1.5;
+    border-bottom: 1px dashed rgba(27, 34, 56, 0.12);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .recap-section li:last-child { border-bottom: none; }
+  .recap-section li strong { color: var(--terra); font-weight: 600; }
+  .recap-section li .marker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ochre);
+    padding-top: 4px;
+  }
+
+  .recap-section.highlight { background: var(--ink); color: var(--cream); }
+  .recap-section.highlight h3 { color: var(--cream); border-color: rgba(242, 234, 219, 0.2); }
+  .recap-section.highlight li { border-color: rgba(242, 234, 219, 0.1); }
+  .recap-section.highlight li strong { color: var(--ochre); }
+  .recap-section.highlight li .marker { color: var(--terra-soft); }
+
+  footer {
+    text-align: center;
+    padding: 32px 6vw;
+    border-top: 1px solid rgba(27, 34, 56, 0.15);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    position: relative;
+    z-index: 2;
+  }
+  footer .ornament { color: var(--terra); margin: 0 12px; }
+
+  @media (max-width: 600px) {
+    header { padding: 32px 5vw 16px; }
+    main { padding: 32px 5vw 60px; }
+    nav.tabs { padding: 0 5vw; }
+    nav.tabs button { padding: 14px 14px; font-size: 11px; }
+    .info-card h2 { font-size: 40px; }
+    .quiz-card, .fc-face { padding: 24px; }
+    .quiz-question { font-size: 22px; }
+    .fc-question { font-size: 28px; }
+    .fc-answer { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <span>Vol. I <span class="dot">●</span> N° 03</span>
+    <span>Géographie · Lycée</span>
+    <span>Édition révision</span>
+  </div>
+  <h1>Afrique<br><em>australe</em></h1>
+  <div class="subtitle">
+    <span>10 pays</span>
+    <span>Fleuves majeurs</span>
+    <span>Métropoles & migrations</span>
+    <span>Fractures sociales</span>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="map"><span class="num">01</span>Carte interactive</button>
+  <button class="tab-btn" data-tab="quiz"><span class="num">02</span>Quiz</button>
+  <button class="tab-btn" data-tab="flashcards"><span class="num">03</span>Flashcards</button>
+  <button class="tab-btn" data-tab="recap"><span class="num">04</span>Fiche récap</button>
+</nav>
+
+<main>
+
+  <!-- ============ CARTE ============ -->
+  <section id="map-panel" class="panel active">
+    <div class="map-layout">
+      <div class="map-container">
+        <div class="map-corner tl"></div><div class="map-corner tr"></div>
+        <div class="map-corner bl"></div><div class="map-corner br"></div>
+        <div class="map-label">Carte d'étude · Cliquez un pays</div>
+
+        <svg class="map" viewBox="0 0 1000 920" xmlns="http://www.w3.org/2000/svg">
+          <!-- grille latitude/longitude subtile -->
+          <g stroke="rgba(27,34,56,0.08)" stroke-width="0.5" fill="none">
+            <line x1="0" y1="150" x2="1000" y2="150"/>
+            <line x1="0" y1="300" x2="1000" y2="300"/>
+            <line x1="0" y1="450" x2="1000" y2="450"/>
+            <line x1="0" y1="600" x2="1000" y2="600"/>
+            <line x1="0" y1="750" x2="1000" y2="750"/>
+            <line x1="200" y1="0" x2="200" y2="920"/>
+            <line x1="400" y1="0" x2="400" y2="920"/>
+            <line x1="600" y1="0" x2="600" y2="920"/>
+            <line x1="800" y1="0" x2="800" y2="920"/>
+          </g>
+
+          <!-- océans / labels -->
+          <text class="ocean-label" x="50" y="500" transform="rotate(-90, 50, 500)">OCÉAN ATLANTIQUE</text>
+          <text class="ocean-label" x="960" y="500" transform="rotate(90, 960, 500)">OCÉAN INDIEN</text>
+
+          <!-- ANGOLA -->
+          <polygon class="country rich-tier-2" data-country="angola"
+            points="120,90 360,80 380,180 350,220 360,280 340,330 270,340 180,330 130,290 110,200" />
+
+          <!-- ZAMBIE -->
+          <polygon class="country" data-country="zambie"
+            points="360,180 600,170 680,210 720,260 690,310 600,320 530,300 460,310 380,290 360,240" />
+
+          <!-- MALAWI -->
+          <polygon class="country migrant-source" data-country="malawi"
+            points="720,260 770,250 790,310 780,380 760,420 730,400 720,340" />
+
+          <!-- MOZAMBIQUE -->
+          <polygon class="country migrant-source" data-country="mozambique"
+            points="690,310 790,310 830,360 870,410 880,490 840,560 820,640 800,720 770,750 740,740 720,690 730,620 700,560 690,490 670,440 690,380" />
+
+          <!-- ZIMBABWE -->
+          <polygon class="country" data-country="zimbabwe"
+            points="530,360 690,350 700,430 670,490 600,510 530,490 500,440 510,400" />
+
+          <!-- NAMIBIE -->
+          <polygon class="country rich-tier-2" data-country="namibie"
+            points="180,330 350,330 380,440 400,540 380,610 340,640 260,640 200,580 170,490 160,400" />
+
+          <!-- BOTSWANA -->
+          <polygon class="country rich-tier-1" data-country="botswana"
+            points="380,400 530,400 550,490 540,580 510,610 440,620 390,600 370,540 380,470" />
+
+          <!-- AFRIQUE DU SUD (grande forme englobant le bas) -->
+          <path class="country rich-tier-1" data-country="afsud"
+            d="M 220,640 L 340,640 L 400,620 L 470,650 L 540,620 L 620,640 L 700,660 L 730,720 L 700,790 L 640,840 L 540,870 L 420,860 L 320,830 L 250,790 L 220,730 Z" />
+
+          <!-- LESOTHO (enclave) -->
+          <polygon class="country migrant-source" data-country="lesotho"
+            points="560,740 620,740 630,775 590,795 555,780" />
+
+          <!-- ESWATINI -->
+          <polygon class="country migrant-source" data-country="eswatini"
+            points="700,720 730,720 735,755 710,760" />
+
+          <!-- Labels pays (italiques) -->
+          <text class="country-label" x="220" y="200">Angola</text>
+          <text class="country-label" x="490" y="245">Zambie</text>
+          <text class="country-label" x="730" y="345" font-size="10">Malawi</text>
+          <text class="country-label" x="790" y="500">Mozambique</text>
+          <text class="country-label" x="580" y="430">Zimbabwe</text>
+          <text class="country-label" x="240" y="500">Namibie</text>
+          <text class="country-label" x="430" y="510">Botswana</text>
+          <text class="country-label" x="400" y="760">Afrique du Sud</text>
+          <text class="country-label" x="635" y="780" font-size="9">Lesotho</text>
+          <text class="country-label" x="745" y="745" font-size="9">Eswatini</text>
+
+          <!-- FLEUVES -->
+          <!-- Zambèze : source Angola/Zambie → frontière Zambie/Zimbabwe (Victoria) → Mozambique -->
+          <path class="river" d="M 340,180 Q 400,210 470,240 Q 540,280 570,330 Q 620,360 690,360 Q 740,380 790,420 Q 830,470 850,540" />
+          <!-- Limpopo : Botswana → frontière SA/Zim → Mozambique -->
+          <path class="river" d="M 470,580 Q 540,610 600,620 Q 660,635 720,650 Q 770,680 800,720" />
+          <!-- Orange : Lesotho → SA → frontière SA/Namibie → Atlantique -->
+          <path class="river" d="M 590,770 Q 540,760 460,750 Q 380,740 300,720 Q 230,705 170,690 Q 130,680 100,670" />
+          <!-- Okavango : Angola → delta Botswana -->
+          <path class="river" d="M 280,330 Q 320,400 380,460 Q 410,490 430,510" />
+          <!-- Cunene : frontière Angola/Namibie -->
+          <path class="river" d="M 270,335 Q 230,360 200,390 Q 170,420 140,440" />
+
+          <!-- Labels fleuves -->
+          <text class="river-label" x="500" y="290" transform="rotate(15, 500, 290)">Zambèze</text>
+          <text class="river-label" x="610" y="635">Limpopo</text>
+          <text class="river-label" x="280" y="745">Orange</text>
+          <text class="river-label" x="320" y="420" transform="rotate(40, 320, 420)">Okavango</text>
+          <text class="river-label" x="195" y="380" transform="rotate(60, 195, 380)" font-size="9">Cunene</text>
+
+          <!-- Chutes Victoria -->
+          <circle cx="620" cy="365" r="3" fill="var(--terra)"/>
+          <text class="city-label" x="628" y="362" fill="var(--terra)" font-weight="600">★ Chutes Victoria</text>
+
+          <!-- MÉTROPOLES -->
+          <!-- Afrique du Sud -->
+          <circle class="city-dot" cx="585" cy="715" r="4"/>
+          <text class="city-label" x="592" y="713">JOHANNESBURG</text>
+          <circle class="capital-dot" cx="580" cy="700" r="3"/>
+          <text class="city-label" x="590" y="700" font-size="8">Pretoria</text>
+          <circle class="city-dot" cx="335" cy="830" r="4"/>
+          <text class="city-label" x="280" y="850">LE CAP</text>
+          <circle class="city-dot" cx="700" cy="775" r="4"/>
+          <text class="city-label" x="708" y="775">DURBAN</text>
+
+          <!-- Mozambique -->
+          <circle class="capital-dot" cx="755" cy="700" r="3"/>
+          <text class="city-label" x="765" y="700">Maputo</text>
+
+          <!-- Zimbabwe -->
+          <circle class="capital-dot" cx="610" cy="440" r="3"/>
+          <text class="city-label" x="620" y="440">Harare</text>
+
+          <!-- Angola -->
+          <circle class="capital-dot" cx="155" cy="200" r="3"/>
+          <text class="city-label" x="80" y="200">Luanda</text>
+
+          <!-- Zambie -->
+          <circle class="capital-dot" cx="555" cy="280" r="3"/>
+          <text class="city-label" x="563" y="280">Lusaka</text>
+
+          <!-- Namibie -->
+          <circle class="capital-dot" cx="280" cy="490" r="3"/>
+          <text class="city-label" x="200" y="490">Windhoek</text>
+
+          <!-- Botswana -->
+          <circle class="capital-dot" cx="490" cy="565" r="3"/>
+          <text class="city-label" x="498" y="565">Gaborone</text>
+
+          <!-- Malawi -->
+          <circle class="capital-dot" cx="755" cy="365" r="3"/>
+          <text class="city-label" x="762" y="365">Lilongwe</text>
+
+          <!-- Lesotho -->
+          <circle class="capital-dot" cx="595" cy="765" r="2.5"/>
+
+          <!-- Eswatini -->
+          <circle class="capital-dot" cx="720" cy="735" r="2.5"/>
+
+        </svg>
+
+        <div class="map-legend">
+          <div class="legend-item"><span class="legend-swatch" style="background:#C9954A"></span>Pays riches (1<sup>er</sup> rang)</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#DDB87A"></span>Pays riches (rente)</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:#B6452A;opacity:0.65"></span>Pays émetteurs de migrants</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--indigo)"></span>Fleuves</div>
+          <div class="legend-item"><span class="legend-swatch" style="background:var(--terra)"></span>Métropole majeure</div>
+        </div>
+      </div>
+
+      <aside class="info-panel">
+        <div id="info-content">
+          <div class="info-empty">
+            <span class="arrow">↖</span>
+            Cliquez un pays sur la carte pour découvrir sa fiche d'identité : capitale, métropoles, fleuves, place dans les dynamiques migratoires et fractures sociales.
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ QUIZ ============ -->
+  <section id="quiz-panel" class="panel">
+    <div class="quiz-container">
+      <div class="quiz-header">
+        <h2>Quiz d'entraînement</h2>
+        <div class="quiz-stats">Score · <strong id="score">0</strong> <span id="score-total">/0</span></div>
+      </div>
+
+      <div class="quiz-card" id="quiz-card">
+        <div class="quiz-progress">
+          <span>Question <span id="q-current">1</span> / <span id="q-total">15</span></span>
+          <span id="q-category">·</span>
+        </div>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="q-fill" style="width:0%"></div></div>
+
+        <div class="quiz-question" id="q-text">…</div>
+        <div class="quiz-options" id="q-options"></div>
+
+        <div class="quiz-feedback" id="q-feedback"></div>
+
+        <div class="quiz-controls">
+          <button class="btn ghost" id="btn-restart">↻ Recommencer</button>
+          <button class="btn" id="btn-next" style="display:none">Suivant →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FLASHCARDS ============ -->
+  <section id="flashcards-panel" class="panel">
+    <div class="flashcards-container">
+      <div class="quiz-header">
+        <h2>Flashcards de révision</h2>
+        <div class="quiz-stats"><span id="fc-current">1</span> / <span id="fc-total">0</span></div>
+      </div>
+
+      <div class="fc-stack">
+        <div class="flashcard" id="flashcard">
+          <div class="fc-face fc-front">
+            <div class="fc-eyebrow">
+              <span id="fc-cat">·</span>
+              <span>Question</span>
+            </div>
+            <div class="fc-question" id="fc-q">…</div>
+            <div class="fc-hint">↻ Cliquer pour retourner</div>
+          </div>
+          <div class="fc-face fc-back">
+            <div class="fc-eyebrow">
+              <span id="fc-cat2">·</span>
+              <span>Réponse</span>
+            </div>
+            <div class="fc-answer" id="fc-a">…</div>
+            <div class="fc-hint">↻ Cliquer pour retourner</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fc-controls">
+        <button class="btn ghost" id="fc-prev">← Précédent</button>
+        <button class="btn ghost" id="fc-shuffle">⇄ Mélanger</button>
+        <button class="btn" id="fc-next">Suivant →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RECAP ============ -->
+  <section id="recap-panel" class="panel">
+    <div class="recap-grid">
+
+      <div class="recap-section">
+        <h3><span class="num">01</span>Les 10 pays</h3>
+        <ul>
+          <li><span class="marker">N</span><span><strong>Angola</strong> — Luanda. Côte atlantique, pétrole.</span></li>
+          <li><span class="marker">N</span><span><strong>Zambie</strong> — Lusaka. Cuivre, enclavé.</span></li>
+          <li><span class="marker">N</span><span><strong>Malawi</strong> — Lilongwe. Petit, agricole, très pauvre.</span></li>
+          <li><span class="marker">E</span><span><strong>Mozambique</strong> — Maputo. Long littoral indien.</span></li>
+          <li><span class="marker">C</span><span><strong>Zimbabwe</strong> — Harare. Crise, émigration massive.</span></li>
+          <li><span class="marker">C</span><span><strong>Botswana</strong> — Gaborone. Diamants, stable.</span></li>
+          <li><span class="marker">O</span><span><strong>Namibie</strong> — Windhoek. Désert, uranium, peu peuplé.</span></li>
+          <li><span class="marker">S</span><span><strong>Afrique du Sud</strong> — Pretoria / Le Cap / Bloemfontein. Puissance régionale.</span></li>
+          <li><span class="marker">S</span><span><strong>Lesotho</strong> — Maseru. Enclavé dans l'Afrique du Sud.</span></li>
+          <li><span class="marker">S</span><span><strong>Eswatini</strong> — Mbabane. Petite monarchie.</span></li>
+        </ul>
+      </div>
+
+      <div class="recap-section">
+        <h3><span class="num">02</span>Métropoles à connaître</h3>
+        <ul>
+          <li><span class="marker">★</span><span><strong>Johannesburg</strong> (Afrique du Sud) — capitale économique, ~10 M hab. Sandton vs Soweto.</span></li>
+          <li><span class="marker">★</span><span><strong>Le Cap</strong> — capitale législative, port, fractures spatiales (Cape Flats).</span></li>
+          <li><span class="marker">★</span><span><strong>Pretoria</strong> — capitale administrative de l'Afrique du Sud.</span></li>
+          <li><span class="marker">★</span><span><strong>Durban</strong> — premier port d'Afrique australe, émeutes xénophobes 2021.</span></li>
+          <li><span class="marker">·</span><span><strong>Maputo</strong> — capitale du Mozambique, port indien.</span></li>
+          <li><span class="marker">·</span><span><strong>Luanda</strong> — capitale de l'Angola, mégapole pétrolière (>8 M hab).</span></li>
+          <li><span class="marker">·</span><span><strong>Harare</strong> — capitale du Zimbabwe.</span></li>
+          <li><span class="marker">·</span><span><strong>Lusaka</strong> — capitale de la Zambie.</span></li>
+        </ul>
+      </div>
+
+      <div class="recap-section">
+        <h3><span class="num">03</span>Fleuves principaux</h3>
+        <ul>
+          <li><span class="marker">~</span><span><strong>Zambèze</strong> — 4<sup>e</sup> fleuve d'Afrique. Angola → Zambie → frontière Zambie/Zimbabwe (<em>Chutes Victoria</em>) → Mozambique → océan Indien.</span></li>
+          <li><span class="marker">~</span><span><strong>Limpopo</strong> — frontière nord de l'Afrique du Sud avec Botswana et Zimbabwe → traverse le Mozambique → océan Indien.</span></li>
+          <li><span class="marker">~</span><span><strong>Orange</strong> (Gariep) — naît au Lesotho → traverse l'Afrique du Sud → frontière avec la Namibie → océan Atlantique.</span></li>
+          <li><span class="marker">~</span><span><strong>Okavango</strong> — Angola → delta intérieur dans le désert du Kalahari (Botswana). Ne rejoint pas la mer.</span></li>
+          <li><span class="marker">~</span><span><strong>Cunene</strong> — frontière Angola / Namibie → Atlantique.</span></li>
+        </ul>
+      </div>
+
+      <div class="recap-section highlight">
+        <h3><span class="num">04</span>Pays les plus riches</h3>
+        <ul>
+          <li><span class="marker">$</span><span><strong>Afrique du Sud</strong> — 1<sup>re</sup> économie régionale (PIB total), industrielle et financière. Mais <em>très inégale</em>.</span></li>
+          <li><span class="marker">$</span><span><strong>Botswana</strong> — PIB/hab parmi les plus élevés du continent. <em>Diamants</em>, bonne gouvernance.</span></li>
+          <li><span class="marker">$</span><span><strong>Namibie</strong> — Revenus moyens. <em>Uranium, diamants</em>, tourisme.</span></li>
+          <li><span class="marker">$</span><span><strong>Angola</strong> — Pétrole (rente). PIB total élevé mais <em>population pauvre</em>.</span></li>
+        </ul>
+      </div>
+
+      <div class="recap-section">
+        <h3><span class="num">05</span>Migrations</h3>
+        <ul>
+          <li><span class="marker">↘</span><span><strong>Pays d'accueil :</strong> <em>Afrique du Sud</em> avant tout (pôle régional). Aussi Botswana et Namibie dans une moindre mesure.</span></li>
+          <li><span class="marker">↗</span><span><strong>Pays de départ :</strong> <em>Zimbabwe</em> (crise économique, hyperinflation), <em>Mozambique</em>, <em>Lesotho</em> (mineurs), <em>Malawi</em>, <em>Eswatini</em>.</span></li>
+          <li><span class="marker">↺</span><span>Migrations <em>sud-sud</em>, surtout pour le travail (mines, agriculture, construction, services).</span></li>
+        </ul>
+      </div>
+
+      <div class="recap-section highlight">
+        <h3><span class="num">06</span>Fractures sociales</h3>
+        <ul>
+          <li><span class="marker">!</span><span><strong>Johannesburg</strong> — Coefficient de Gini parmi les plus élevés au monde. Quartiers d'affaires (<em>Sandton</em>) à 10 km des townships (<em>Soweto, Alexandra</em>). Murs, vidéosurveillance.</span></li>
+          <li><span class="marker">!</span><span><strong>Le Cap</strong> — Héritage de l'<em>apartheid</em> spatial : centre blanc, Cape Flats (Khayelitsha) majoritairement noirs et métis, très pauvres.</span></li>
+          <li><span class="marker">!</span><span><strong>Durban</strong> — Émeutes xénophobes (2008, 2015, 2021) contre les migrants africains (Zimbabwéens, Mozambicains, Somaliens).</span></li>
+          <li><span class="marker">!</span><span><strong>Luanda</strong> — Mégapole pétrolière la plus chère du monde pour expatriés / bidonvilles (<em>musseques</em>) immenses.</span></li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Atlas Afrique australe <span class="ornament">✦</span> Édition révision <span class="ornament">✦</span> Bonne chance pour ton contrôle
+</footer>
+
+<script>
+  /* ========= DONNÉES PAYS ========= */
+  const countries = {
+    angola: {
+      name: "Angola", capital: "Luanda", region: "Nord-Ouest",
+      cities: "Luanda (8 M+ hab)",
+      rivers: "Cunene, Okavango (source), Zambèze (source)",
+      tags: [{c:"rich", t:"Rente pétrolière"}, {c:"fracture", t:"Inégalités fortes"}],
+      note: "Pétrole = principale richesse, mais une grande partie de la population vit dans les musseques (bidonvilles) de Luanda. PIB élevé, population pauvre."
+    },
+    zambie: {
+      name: "Zambie", capital: "Lusaka", region: "Centre-Nord",
+      cities: "Lusaka, Ndola, Kitwe",
+      rivers: "Zambèze (frontière sud), Kafue",
+      tags: [{c:"attract", t:"Cuivre"}],
+      note: "Pays enclavé. La Ceinture du cuivre (Copperbelt) est le moteur économique. Politiquement plus stable que ses voisins."
+    },
+    malawi: {
+      name: "Malawi", capital: "Lilongwe", region: "Nord-Est",
+      cities: "Lilongwe, Blantyre",
+      rivers: "Le lac Malawi domine le pays",
+      tags: [{c:"source", t:"Émetteur de migrants"}],
+      note: "Un des pays les plus pauvres et densément peuplés. Économie agricole (thé, tabac). Émigration vers l'Afrique du Sud."
+    },
+    mozambique: {
+      name: "Mozambique", capital: "Maputo", region: "Est",
+      cities: "Maputo, Beira, Nampula",
+      rivers: "Zambèze, Limpopo (estuaires)",
+      tags: [{c:"source", t:"Émetteur de migrants"}],
+      note: "Long littoral sur l'océan Indien. Ports stratégiques (Maputo, Beira). Cyclones meurtriers, gaz offshore récent, mais reste pauvre."
+    },
+    zimbabwe: {
+      name: "Zimbabwe", capital: "Harare", region: "Centre",
+      cities: "Harare, Bulawayo",
+      rivers: "Zambèze (nord), Limpopo (sud)",
+      tags: [{c:"source", t:"Émigration massive"}],
+      note: "Crise économique chronique depuis les années 2000 (hyperinflation, expropriations). Des millions de Zimbabwéens ont émigré, surtout en Afrique du Sud."
+    },
+    botswana: {
+      name: "Botswana", capital: "Gaborone", region: "Centre",
+      cities: "Gaborone, Francistown",
+      rivers: "Limpopo (frontière), delta de l'Okavango",
+      tags: [{c:"rich", t:"PIB/hab élevé"}, {c:"attract", t:"Diamants"}],
+      note: "Démocratie stable, peu peuplé. Rente diamantaire bien gérée → un des PIB/hab les plus élevés d'Afrique. Désert du Kalahari."
+    },
+    namibie: {
+      name: "Namibie", capital: "Windhoek", region: "Ouest",
+      cities: "Windhoek, Walvis Bay",
+      rivers: "Orange (frontière sud), Cunene (frontière nord)",
+      tags: [{c:"rich", t:"Uranium, diamants"}],
+      note: "Très faible densité (désert du Namib). Ancienne colonie allemande puis sud-africaine. Économie minière (uranium, diamants) et tourisme."
+    },
+    afsud: {
+      name: "Afrique du Sud", capital: "Pretoria / Le Cap / Bloemfontein", region: "Sud",
+      cities: "Johannesburg, Le Cap, Durban, Pretoria",
+      rivers: "Limpopo, Orange",
+      tags: [{c:"rich", t:"1ʳᵉ économie régionale"}, {c:"attract", t:"Pôle migratoire"}, {c:"fracture", t:"Inégalités extrêmes"}],
+      note: "Puissance régionale (industrie, finance, mines). Trois capitales. Héritage de l'apartheid : société duale, townships, xénophobie épisodique contre les migrants africains."
+    },
+    lesotho: {
+      name: "Lesotho", capital: "Maseru", region: "Sud (enclave)",
+      cities: "Maseru",
+      rivers: "Source de l'Orange",
+      tags: [{c:"source", t:"Mineurs émigrés"}],
+      note: "Enclave montagneuse entièrement entourée par l'Afrique du Sud. Économie très dépendante : mineurs émigrés, eau exportée, industrie textile."
+    },
+    eswatini: {
+      name: "Eswatini", capital: "Mbabane", region: "Sud-Est",
+      cities: "Mbabane, Manzini",
+      rivers: "Bassins du Limpopo",
+      tags: [{c:"source", t:"Émetteur"}],
+      note: "Petite monarchie absolue (ex-Swaziland, renommé en 2018). Dépendante de l'Afrique du Sud. VIH/SIDA très élevé."
+    }
+  };
+
+  /* ========= NAVIGATION ONGLETS ========= */
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(tab + '-panel').classList.add('active');
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+
+  /* ========= CARTE INTERACTIVE ========= */
+  document.querySelectorAll('.country').forEach(el => {
+    el.addEventListener('click', () => {
+      document.querySelectorAll('.country').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      showCountry(el.dataset.country);
+    });
+  });
+
+  function showCountry(key) {
+    const c = countries[key];
+    if (!c) return;
+    const tagsHtml = c.tags.map(t => `<span class="tag ${t.c}">${t.t}</span>`).join('');
+    document.getElementById('info-content').innerHTML = `
+      <div class="info-card">
+        <div class="info-eyebrow">
+          <span>${c.region}</span>
+          <span>Fiche pays</span>
+        </div>
+        <h2>${c.name}</h2>
+        <div class="capital">Capitale · ${c.capital}</div>
+        <dl>
+          <div class="info-row"><dt>Métropoles</dt><dd>${c.cities}</dd></div>
+          <div class="info-row"><dt>Fleuves</dt><dd>${c.rivers}</dd></div>
+          <div class="info-row"><dt>Profil</dt><dd>${tagsHtml}</dd></div>
+        </dl>
+        <div class="info-note">${c.note}</div>
+      </div>
+    `;
+  }
+
+  /* ========= QUIZ ========= */
+  const questions = [
+    { cat:"Pays", q:"Quelle est la capitale économique de l'Afrique du Sud ?",
+      options:["Pretoria","Johannesburg","Le Cap","Durban"], a:1,
+      fb:"Johannesburg est la capitale économique. Pretoria est administrative, Le Cap législative." },
+    { cat:"Fleuves", q:"Quel fleuve forme la frontière entre la Zambie et le Zimbabwe ?",
+      options:["Le Limpopo","L'Orange","Le Zambèze","L'Okavango"], a:2,
+      fb:"Le Zambèze ; les Chutes Victoria s'y trouvent." },
+    { cat:"Migrations", q:"Quel pays attire le plus de migrants en Afrique australe ?",
+      options:["Le Botswana","L'Afrique du Sud","La Namibie","L'Angola"], a:1,
+      fb:"L'Afrique du Sud, première économie régionale, attire des migrants de toute la région." },
+    { cat:"Migrations", q:"Quel pays est connu pour une émigration massive due à la crise économique des années 2000 ?",
+      options:["Le Malawi","Le Mozambique","Le Zimbabwe","Le Lesotho"], a:2,
+      fb:"Le Zimbabwe : hyperinflation, effondrement, des millions de départs (surtout vers l'Afrique du Sud)." },
+    { cat:"Métropoles", q:"Quelle ville sud-africaine concentre les tensions xénophobes les plus médiatisées ?",
+      options:["Le Cap","Bloemfontein","Johannesburg","Port Elizabeth"], a:2,
+      fb:"Johannesburg (et Durban) ont connu plusieurs vagues d'émeutes xénophobes (2008, 2015, 2019, 2021)." },
+    { cat:"Pays", q:"Quel pays a la rente diamantaire la mieux gérée et un PIB/hab parmi les plus élevés d'Afrique ?",
+      options:["L'Angola","Le Botswana","La Namibie","Le Zimbabwe"], a:1,
+      fb:"Le Botswana — démocratie stable, gestion exemplaire des revenus des diamants." },
+    { cat:"Fleuves", q:"Quel fleuve sépare l'Afrique du Sud et la Namibie ?",
+      options:["Le Limpopo","L'Orange","Le Cunene","Le Zambèze"], a:1,
+      fb:"L'Orange (Gariep) — source au Lesotho, embouchure à l'Atlantique." },
+    { cat:"Pays", q:"Quel petit pays est entièrement enclavé dans l'Afrique du Sud ?",
+      options:["L'Eswatini","Le Lesotho","Le Botswana","Le Malawi"], a:1,
+      fb:"Le Lesotho. L'Eswatini est limitrophe mais pas une enclave." },
+    { cat:"Métropoles", q:"Quelle est la capitale du Mozambique ?",
+      options:["Beira","Maputo","Nampula","Harare"], a:1,
+      fb:"Maputo, sur la côte sud du Mozambique." },
+    { cat:"Pays", q:"Quel pays vit principalement de la rente pétrolière ?",
+      options:["Le Botswana","L'Angola","Le Mozambique","La Zambie"], a:1,
+      fb:"L'Angola : pétrole = principale ressource, mais inégalités très fortes à Luanda." },
+    { cat:"Fleuves", q:"Le delta de l'Okavango se trouve dans quel pays ?",
+      options:["Angola","Namibie","Botswana","Zambie"], a:2,
+      fb:"Le Botswana : delta intérieur dans le désert du Kalahari (le fleuve n'atteint pas la mer)." },
+    { cat:"Fractures", q:"Quel quartier est emblématique de la richesse à Johannesburg, par contraste avec Soweto ?",
+      options:["Sandton","Camps Bay","Khayelitsha","Alexandra"], a:0,
+      fb:"Sandton — quartier d'affaires hyper-sécurisé, symbole de la fracture sociale." },
+    { cat:"Pays", q:"Combien de capitales l'Afrique du Sud a-t-elle ?",
+      options:["1","2","3","4"], a:2,
+      fb:"Trois : Pretoria (administrative), Le Cap (législative), Bloemfontein (judiciaire)." },
+    { cat:"Métropoles", q:"Quelle métropole sud-africaine est aussi le premier port d'Afrique australe ?",
+      options:["Le Cap","Durban","Port Elizabeth","Johannesburg"], a:1,
+      fb:"Durban — premier port d'Afrique australe, sur l'océan Indien." },
+    { cat:"Fractures", q:"Comment appelle-t-on les bidonvilles de Luanda ?",
+      options:["Townships","Favelas","Musseques","Bantoustans"], a:2,
+      fb:"Les musseques — gigantesques en périphérie de Luanda, qui est paradoxalement une des villes les plus chères du monde pour les expatriés." },
+    { cat:"Migrations", q:"Quel est le principal motif des migrations sud-sud en Afrique australe ?",
+      options:["Tourisme","Études","Travail (mines, agriculture)","Climat"], a:2,
+      fb:"Le travail — mines, agriculture, construction, services informels, surtout vers l'Afrique du Sud." },
+    { cat:"Pays", q:"L'Eswatini est-il une république ou une monarchie ?",
+      options:["République","Monarchie absolue","Monarchie constitutionnelle","Confédération"], a:1,
+      fb:"Monarchie absolue (ex-Swaziland, renommé en 2018 par le roi Mswati III)." }
+  ];
+
+  let qIdx = 0, score = 0, answered = false;
+  const total = questions.length;
+  document.getElementById('q-total').textContent = total;
+  document.getElementById('score-total').textContent = '/' + total;
+
+  function loadQuestion() {
+    const q = questions[qIdx];
+    answered = false;
+    document.getElementById('q-current').textContent = qIdx + 1;
+    document.getElementById('q-category').textContent = '· ' + q.cat;
+    document.getElementById('q-text').innerHTML = q.q.replace(/Afrique du Sud|Zimbabwe|Botswana|Mozambique|Angola|Namibie|Zambie|Malawi|Lesotho|Eswatini|Johannesburg|Le Cap|Durban|Pretoria|Maputo|Harare|Lusaka|Windhoek|Luanda|Zambèze|Orange|Limpopo|Okavango|Cunene|Soweto|Sandton/g, m => `<span class="em">${m}</span>`);
+    document.getElementById('q-fill').style.width = ((qIdx) / total * 100) + '%';
+
+    const opts = document.getElementById('q-options');
+    opts.innerHTML = '';
+    const letters = ['A','B','C','D'];
+    q.options.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option';
+      btn.innerHTML = `<span class="letter">${letters[i]}</span>${opt}`;
+      btn.addEventListener('click', () => answerQuestion(i, btn));
+      opts.appendChild(btn);
+    });
+
+    document.getElementById('q-feedback').classList.remove('show');
+    document.getElementById('btn-next').style.display = 'none';
+  }
+
+  function answerQuestion(choice, btn) {
+    if (answered) return;
+    answered = true;
+    const q = questions[qIdx];
+    const all = document.querySelectorAll('.quiz-option');
+    all.forEach((b, i) => {
+      b.disabled = true;
+      if (i === q.a) b.classList.add('correct');
+      else if (i === choice) b.classList.add('wrong');
+    });
+
+    const fb = document.getElementById('q-feedback');
+    if (choice === q.a) {
+      score++;
+      document.getElementById('score').textContent = score;
+      fb.innerHTML = '✓ Bonne réponse — ' + q.fb;
+    } else {
+      fb.innerHTML = '✗ ' + q.fb;
+    }
+    fb.classList.add('show');
+    document.getElementById('q-fill').style.width = ((qIdx + 1) / total * 100) + '%';
+
+    if (qIdx + 1 < total) {
+      document.getElementById('btn-next').style.display = 'block';
+      document.getElementById('btn-next').textContent = 'Suivant →';
+    } else {
+      document.getElementById('btn-next').style.display = 'block';
+      document.getElementById('btn-next').textContent = 'Voir le résultat →';
+    }
+  }
+
+  document.getElementById('btn-next').addEventListener('click', () => {
+    if (qIdx + 1 < total) {
+      qIdx++;
+      loadQuestion();
+    } else {
+      showFinal();
+    }
+  });
+
+  document.getElementById('btn-restart').addEventListener('click', () => {
+    qIdx = 0; score = 0;
+    document.getElementById('score').textContent = '0';
+    loadQuestion();
+  });
+
+  function showFinal() {
+    const pct = Math.round(score / total * 100);
+    let msg = "";
+    if (pct >= 85) msg = "Excellent. Tu es prêt(e).";
+    else if (pct >= 65) msg = "Solide. Quelques relectures et c'est bon.";
+    else if (pct >= 45) msg = "Il faut encore réviser. Reprends la carte et la fiche récap.";
+    else msg = "Reprends depuis le début — concentre-toi sur la carte et les flashcards.";
+
+    document.getElementById('quiz-card').innerHTML = `
+      <div class="quiz-final">
+        <div class="quiz-progress"><span>Résultat final</span><span>${total} questions</span></div>
+        <h3>${score} / ${total}</h3>
+        <p>${msg}</p>
+        <button class="btn" onclick="location.reload()">↻ Recommencer le quiz</button>
+      </div>
+    `;
+  }
+
+  loadQuestion();
+
+  /* ========= FLASHCARDS ========= */
+  const flashcards = [
+    { cat:"Pays · Capitales", q:"Capitale du Mozambique ?", a:"Maputo" },
+    { cat:"Pays · Capitales", q:"Les 3 capitales de l'Afrique du Sud ?", a:"Pretoria, Le Cap, Bloemfontein" },
+    { cat:"Pays · Capitales", q:"Capitale du Zimbabwe ?", a:"Harare" },
+    { cat:"Pays · Capitales", q:"Capitale de l'Angola ?", a:"Luanda" },
+    { cat:"Pays · Capitales", q:"Capitale du Botswana ?", a:"Gaborone" },
+    { cat:"Pays · Capitales", q:"Capitale de la Namibie ?", a:"Windhoek" },
+    { cat:"Pays · Capitales", q:"Capitale de la Zambie ?", a:"Lusaka" },
+    { cat:"Pays · Capitales", q:"Capitale du Malawi ?", a:"Lilongwe" },
+    { cat:"Fleuves", q:"Le Zambèze : pays traversés et embouchure ?", a:"Angola → Zambie → frontière Zambie/Zimbabwe (Victoria) → Mozambique → océan Indien" },
+    { cat:"Fleuves", q:"L'Orange : source et embouchure ?", a:"Source au Lesotho → océan Atlantique (frontière avec la Namibie)" },
+    { cat:"Fleuves", q:"Le Limpopo : où coule-t-il ?", a:"Frontière nord de l'Afrique du Sud (avec Botswana et Zimbabwe), puis Mozambique → océan Indien" },
+    { cat:"Fleuves", q:"L'Okavango : particularité ?", a:"Delta intérieur dans le Kalahari (Botswana). Il n'atteint pas la mer." },
+    { cat:"Richesse", q:"Pays au PIB/hab le plus élevé (mainland) ?", a:"Le Botswana — rente diamantaire bien gérée" },
+    { cat:"Richesse", q:"Première économie régionale ?", a:"L'Afrique du Sud (PIB total) — mais très inégale" },
+    { cat:"Richesse", q:"Sur quoi repose l'économie angolaise ?", a:"Sur le pétrole (rente)" },
+    { cat:"Migrations", q:"Principal pays d'accueil des migrants ?", a:"L'Afrique du Sud" },
+    { cat:"Migrations", q:"Trois pays d'émigration majeurs ?", a:"Zimbabwe, Mozambique, Lesotho (et Malawi, Eswatini)" },
+    { cat:"Migrations", q:"Pourquoi tant de Zimbabwéens partent-ils ?", a:"Crise économique chronique depuis les années 2000 (hyperinflation, effondrement)" },
+    { cat:"Fractures", q:"Quartier riche et quartier pauvre emblématiques de Johannesburg ?", a:"Sandton (riche) vs Soweto / Alexandra (townships)" },
+    { cat:"Fractures", q:"Comment s'appellent les bidonvilles de Luanda ?", a:"Les musseques" },
+    { cat:"Fractures", q:"Quelles villes ont connu des émeutes xénophobes ?", a:"Surtout Johannesburg et Durban (2008, 2015, 2019, 2021)" },
+    { cat:"Fractures", q:"Quel héritage explique la ségrégation spatiale au Cap ?", a:"L'apartheid — Cape Flats (Khayelitsha) vs centre / banlieues nord" },
+    { cat:"Pays · Enclave", q:"Quel pays est enclavé dans l'Afrique du Sud ?", a:"Le Lesotho" }
+  ];
+
+  let fcIdx = 0;
+  const fcOrder = flashcards.map((_, i) => i);
+  document.getElementById('fc-total').textContent = flashcards.length;
+
+  function loadFc() {
+    const fc = flashcards[fcOrder[fcIdx]];
+    document.getElementById('fc-cat').textContent = fc.cat;
+    document.getElementById('fc-cat2').textContent = fc.cat;
+    document.getElementById('fc-q').innerHTML = fc.q.replace(/Afrique du Sud|Zimbabwe|Botswana|Mozambique|Angola|Namibie|Zambie|Malawi|Lesotho|Eswatini|Johannesburg|Le Cap|Durban|Zambèze|Orange|Limpopo|Okavango|Luanda/g, m => `<span class="em">${m}</span>`);
+    document.getElementById('fc-a').innerHTML = fc.a.replace(/Sandton|Soweto|Alexandra|musseques|Cape Flats|Khayelitsha|Maputo|Pretoria|Le Cap|Bloemfontein|Harare|Luanda|Gaborone|Windhoek|Lusaka|Lilongwe|Zambèze|Orange|Limpopo|Okavango|Botswana|Afrique du Sud|Lesotho|Zimbabwe|apartheid/g, m => `<span class="em">${m}</span>`);
+    document.getElementById('flashcard').classList.remove('flipped');
+    document.getElementById('fc-current').textContent = fcIdx + 1;
+  }
+
+  document.getElementById('flashcard').addEventListener('click', () => {
+    document.getElementById('flashcard').classList.toggle('flipped');
+  });
+
+  document.getElementById('fc-next').addEventListener('click', () => {
+    fcIdx = (fcIdx + 1) % flashcards.length;
+    loadFc();
+  });
+  document.getElementById('fc-prev').addEventListener('click', () => {
+    fcIdx = (fcIdx - 1 + flashcards.length) % flashcards.length;
+    loadFc();
+  });
+  document.getElementById('fc-shuffle').addEventListener('click', () => {
+    for (let i = fcOrder.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [fcOrder[i], fcOrder[j]] = [fcOrder[j], fcOrder[i]];
+    }
+    fcIdx = 0;
+    loadFc();
+  });
+
+  loadFc();
+</script>
+
+</body>
+</html>
